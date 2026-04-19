@@ -1,0 +1,1308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>August Nature Escapes · From SFO & Munich</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
+<script src="destinations.js"></script>
+<script src="photos/manifest.js" onerror="/* no local photos yet */"></script>
+<style>
+:root {
+  --bg: #0a0e1a;
+  --bg-soft: #111827;
+  --surface: #1a1f2e;
+  --surface-2: #242a3d;
+  --text: #e8eaf0;
+  --text-dim: #9098b0;
+  --text-muted: #6b7391;
+  --accent: #f5d28a;
+  --accent-2: #7fb7d4;
+  --green: #7fc3a8;
+  --coral: #e89a7a;
+  --border: rgba(255,255,255,0.08);
+  --border-strong: rgba(255,255,255,0.14);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+.serif { font-family: "Playfair Display", "Cormorant Garamond", Georgia, serif; font-weight: 400; }
+
+/* ===== HERO ===== */
+.hero { position: relative; height: 100vh; height: 100svh; min-height: 600px; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+.hero-bg { position: absolute; inset: 0; background: radial-gradient(ellipse 80% 60% at 50% 20%, rgba(127,183,212,0.25), transparent 60%), radial-gradient(ellipse 60% 40% at 20% 80%, rgba(245,210,138,0.12), transparent 70%), linear-gradient(180deg, #0d1628 0%, #0a0e1a 50%, #0a0e1a 100%); }
+.hero-mountains { position: absolute; bottom: 0; left: 0; right: 0; width: 100%; height: 60%; opacity: 0.7; }
+.stars { position: absolute; inset: 0; background-image: radial-gradient(1px 1px at 20px 30px, white, transparent), radial-gradient(1px 1px at 60px 70px, white, transparent), radial-gradient(1px 1px at 120px 50px, white, transparent), radial-gradient(2px 2px at 180px 90px, white, transparent), radial-gradient(1px 1px at 240px 20px, white, transparent), radial-gradient(1px 1px at 300px 110px, white, transparent), radial-gradient(1px 1px at 360px 40px, white, transparent), radial-gradient(1px 1px at 420px 80px, white, transparent), radial-gradient(2px 2px at 500px 130px, white, transparent), radial-gradient(1px 1px at 580px 60px, white, transparent); background-size: 600px 200px; opacity: 0.4; animation: twinkle 8s ease-in-out infinite; }
+@keyframes twinkle { 0%,100% { opacity: 0.3; } 50% { opacity: 0.6; } }
+.hero-content { position: relative; text-align: center; z-index: 2; padding: 0 24px; max-width: 900px; animation: fadeUp 1.2s ease-out; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+.hero-kicker { font-size: 13px; letter-spacing: 4px; text-transform: uppercase; color: var(--accent); margin-bottom: 24px; opacity: 0.9; }
+.hero h1 { font-size: clamp(42px, 7vw, 84px); line-height: 1.05; font-weight: 400; margin-bottom: 24px; letter-spacing: -0.02em; }
+.hero h1 em { font-style: italic; color: var(--accent); }
+.hero-sub { font-size: clamp(16px, 1.6vw, 19px); color: var(--text-dim); max-width: 640px; margin: 0 auto 40px; line-height: 1.7; }
+.hero-meta { display: flex; gap: 40px; justify-content: center; flex-wrap: wrap; font-size: 13px; color: var(--text-muted); letter-spacing: 1px; text-transform: uppercase; }
+.hero-meta span { display: flex; align-items: center; gap: 8px; }
+.hero-meta .dot { width: 4px; height: 4px; background: var(--accent); border-radius: 50%; }
+.scroll-hint { position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%); font-size: 11px; letter-spacing: 3px; color: var(--text-muted); text-transform: uppercase; animation: bounce 2s ease-in-out infinite; }
+@keyframes bounce { 0%,100% { transform: translateX(-50%) translateY(0); opacity: 0.6; } 50% { transform: translateX(-50%) translateY(6px); opacity: 1; } }
+
+/* ===== NAV ===== */
+.nav { position: sticky; top: 0; z-index: 50; background: rgba(10,14,26,0.85); backdrop-filter: blur(16px); border-bottom: 1px solid var(--border); padding: 14px 24px; display: flex; gap: 28px; justify-content: center; font-size: 13px; letter-spacing: 1px; text-transform: uppercase; }
+.nav a { color: var(--text-dim); text-decoration: none; transition: color 0.2s; }
+.nav a:hover { color: var(--accent); }
+.lang-switch { display: inline-flex; align-items: center; gap: 8px; margin-left: 12px; cursor: pointer; user-select: none; color: var(--text-dim); font-size: 11px; letter-spacing: 1.5px; }
+.lang-switch input { display: none; }
+.lang-switch .track { width: 38px; height: 20px; background: var(--surface-2); border: 1px solid var(--border-strong); border-radius: 100px; position: relative; transition: background 0.2s; }
+.lang-switch .knob { position: absolute; top: 1px; left: 1px; width: 16px; height: 16px; border-radius: 50%; background: var(--accent); transition: transform 0.2s; }
+.lang-switch input:checked + .track { background: rgba(245,210,138,0.2); }
+.lang-switch input:checked + .track .knob { transform: translateX(18px); }
+.lang-switch.hero-lang { display: inline-flex; position: relative; z-index: 5; background: rgba(10,14,26,0.55); padding: 16px 30px; border-radius: 100px; border: 1px solid var(--border-strong); backdrop-filter: blur(12px); margin: 0 auto 36px; gap: 18px; font-size: 20px; font-weight: 600; letter-spacing: 3px; color: var(--text); box-shadow: 0 10px 40px rgba(0,0,0,0.4); }
+.lang-switch.hero-lang .track { width: 84px; height: 40px; border-radius: 100px; }
+.lang-switch.hero-lang .knob { width: 32px; height: 32px; top: 3px; left: 3px; }
+.lang-switch.hero-lang input:checked + .track .knob { transform: translateX(44px); }
+.lang-switch.hero-lang:hover .track { border-color: var(--accent); }
+@media (max-width: 640px) {
+  .lang-switch.hero-lang { padding: 12px 20px; gap: 12px; font-size: 16px; margin-bottom: 28px; }
+  .lang-switch.hero-lang .track { width: 64px; height: 32px; }
+  .lang-switch.hero-lang .knob { width: 24px; height: 24px; }
+  .lang-switch.hero-lang input:checked + .track .knob { transform: translateX(32px); }
+}
+
+/* ===== SECTIONS ===== */
+.section { padding: 100px 24px; max-width: 1280px; margin: 0 auto; }
+.section-header { margin-bottom: 56px; text-align: center; }
+.section-kicker { font-size: 12px; letter-spacing: 3px; text-transform: uppercase; color: var(--accent); margin-bottom: 16px; }
+.section h2 { font-size: clamp(32px, 4.5vw, 52px); line-height: 1.15; font-weight: 400; letter-spacing: -0.01em; margin-bottom: 16px; }
+.section-desc { color: var(--text-dim); max-width: 640px; margin: 0 auto; font-size: 16px; }
+
+/* ===== MAP ===== */
+.map-wrap { background: linear-gradient(180deg, var(--surface) 0%, var(--bg-soft) 100%); border-radius: 24px; padding: 28px; border: 1px solid var(--border); position: relative; overflow: hidden; }
+.map-wrap::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at top right, rgba(127,183,212,0.08), transparent 60%); pointer-events: none; }
+#world-map { width: 100%; aspect-ratio: 1.5 / 1; min-height: 320px; position: relative; }
+.map-legend { display: flex; gap: 24px; margin-top: 20px; font-size: 13px; color: var(--text-dim); flex-wrap: wrap; justify-content: center; }
+.map-legend span { display: flex; align-items: center; gap: 8px; }
+.map-legend .pin { width: 10px; height: 10px; border-radius: 50%; }
+.map-legend .arc { width: 20px; height: 2px; border-radius: 2px; }
+.map-marker { cursor: pointer; }
+.map-marker circle { transition: r 0.25s ease, stroke-width 0.25s ease; }
+.map-marker:hover circle.dot-inner { r: 7; stroke-width: 2; }
+.map-marker:hover circle.dot-halo { r: 16; opacity: 0.4; }
+.map-marker text { font-size: 11px; fill: var(--text-dim); pointer-events: none; opacity: 0.85; transition: all 0.2s; text-shadow: 0 1px 4px rgba(0,0,0,0.9); }
+.map-marker:hover text { opacity: 1; fill: var(--text); font-weight: 500; }
+.map-tooltip { position: absolute; background: rgba(16,20,34,0.98); color: var(--text); padding: 14px 16px; border-radius: 12px; border: 1px solid var(--border-strong); font-size: 12px; pointer-events: none; opacity: 0; transition: opacity 0.15s, transform 0.15s; z-index: 10; backdrop-filter: blur(12px); line-height: 1.55; width: 280px; box-shadow: 0 12px 40px rgba(0,0,0,0.5); transform: translateY(4px); }
+.map-tooltip.visible { opacity: 1; transform: translateY(0); }
+.map-tooltip .tt-name { color: var(--text); font-size: 17px; font-weight: 400; margin-bottom: 2px; font-family: Georgia, serif; }
+.map-tooltip .tt-sub { color: var(--accent); font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 10px; }
+.map-tooltip .tt-row { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; border-top: 1px solid var(--border); }
+.map-tooltip .tt-row:first-of-type { border-top: none; }
+.map-tooltip .tt-label { color: var(--text-muted); font-size: 10px; letter-spacing: 1px; text-transform: uppercase; }
+.map-tooltip .tt-val { color: var(--text); text-align: right; }
+.map-tooltip .tt-weather { color: var(--text-dim); font-size: 11.5px; margin: 6px 0 2px; }
+.map-tooltip .tt-hint { color: var(--text-muted); font-size: 10px; margin-top: 8px; letter-spacing: 0.5px; }
+.country-path { fill: #232b48; stroke: #343e60; stroke-width: 0.5; stroke-linejoin: round; }
+.graticule { fill: none; stroke: #3a4466; stroke-width: 0.3; stroke-opacity: 0.25; }
+
+/* ===== TOOLBAR ===== */
+.toolbar { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; align-items: center; margin-bottom: 32px; padding: 16px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; }
+.toolbar-group { display: flex; gap: 6px; align-items: center; }
+.toolbar-label { font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--text-muted); margin-right: 4px; }
+.chip { background: var(--surface-2); border: 1px solid var(--border); color: var(--text-dim); padding: 7px 14px; border-radius: 100px; font-size: 12px; cursor: pointer; transition: all 0.2s; font-family: inherit; white-space: nowrap; }
+.chip:hover { border-color: var(--border-strong); color: var(--text); }
+.chip.active { background: rgba(245,210,138,0.15); color: var(--accent); border-color: rgba(245,210,138,0.4); }
+.toolbar select { background: var(--surface-2); border: 1px solid var(--border); color: var(--text); padding: 8px 32px 8px 14px; border-radius: 100px; font-size: 12px; cursor: pointer; font-family: inherit; appearance: none; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'><path d='M0 0l5 6 5-6z' fill='%239098b0'/></svg>"); background-repeat: no-repeat; background-position: right 12px center; }
+.result-count { font-size: 12px; color: var(--text-muted); margin-left: auto; }
+
+/* ===== DEST GRID ===== */
+.dest-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 24px; }
+.dest-card { background: var(--surface); border-radius: 20px; overflow: hidden; border: 1px solid var(--border); cursor: pointer; transition: transform 0.5s cubic-bezier(0.2,0.9,0.3,1), border-color 0.3s, opacity 0.3s; position: relative; }
+.dest-card:hover { transform: translateY(-6px); border-color: rgba(245,210,138,0.3); }
+.dest-card:hover .dest-art { transform: scale(1.05); }
+.dest-card.dimmed { opacity: 0.25; pointer-events: none; }
+.dest-art-wrap { height: 220px; overflow: hidden; position: relative; background: var(--surface-2); }
+.dest-art { width: 100%; height: 100%; object-fit: cover; transition: transform 0.8s cubic-bezier(0.2,0.9,0.3,1); display: block; }
+.dest-art-wrap::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 50%, rgba(26,31,46,0.85)); pointer-events: none; }
+.dest-badges { position: absolute; top: 12px; left: 12px; right: 12px; display: flex; gap: 6px; flex-wrap: wrap; z-index: 2; }
+.badge { font-size: 10px; letter-spacing: 1px; text-transform: uppercase; padding: 4px 9px; border-radius: 100px; backdrop-filter: blur(10px); display: inline-flex; align-items: center; gap: 4px; line-height: 1; }
+.badge.tier-both { background: rgba(127,195,168,0.9); color: #0a0e1a; }
+.badge.tier-one { background: rgba(127,183,212,0.9); color: #0a0e1a; }
+.badge.toddler { background: rgba(0,0,0,0.6); color: var(--accent); }
+.badge.cost { background: rgba(0,0,0,0.6); color: var(--text-dim); margin-left: auto; }
+.dest-body { padding: 22px; }
+.dest-tag { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; }
+.dest-name { font-size: 22px; font-weight: 400; margin-bottom: 8px; letter-spacing: -0.01em; }
+.dest-blurb { font-size: 14px; color: var(--text-dim); margin-bottom: 16px; line-height: 1.6; min-height: 44px; }
+.dest-meta { display: flex; gap: 16px; font-size: 12px; color: var(--text-muted); padding-top: 16px; border-top: 1px solid var(--border); }
+.dest-meta div { flex: 1; }
+.dest-meta .label { display: block; font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 4px; opacity: 0.7; }
+.dest-meta .price { color: var(--text); font-size: 14px; font-weight: 500; }
+.dest-meta .hrs { font-size: 11px; color: var(--text-muted); }
+
+/* ===== COMPARE TABLE ===== */
+.compare-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; overflow: hidden; }
+.compare-scroll { overflow-x: auto; }
+table.compare { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 980px; }
+.compare th { text-align: left; padding: 16px 14px; font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--text-muted); font-weight: 500; border-bottom: 1px solid var(--border); background: var(--surface-2); position: sticky; top: 0; cursor: pointer; user-select: none; white-space: nowrap; }
+.compare th:hover { color: var(--accent); }
+.compare th .sort-ind { opacity: 0; margin-left: 4px; font-size: 9px; }
+.compare th.sorted .sort-ind { opacity: 1; color: var(--accent); }
+.compare th:first-child, .compare td:first-child { position: sticky; left: 0; background: var(--surface); z-index: 1; }
+.compare th:first-child { background: var(--surface-2); z-index: 2; }
+.compare td { padding: 14px; border-bottom: 1px solid var(--border); color: var(--text-dim); vertical-align: middle; }
+.compare tbody tr { cursor: pointer; transition: background 0.15s; }
+.compare tbody tr:hover { background: rgba(255,255,255,0.03); }
+.compare tbody tr:hover td:first-child { background: rgba(255,255,255,0.03); }
+.compare td.name { color: var(--text); font-weight: 500; white-space: nowrap; }
+.compare td.name small { display: block; font-weight: 400; font-size: 11px; color: var(--text-muted); }
+.compare td .fly { display: flex; flex-direction: column; gap: 3px; line-height: 1.3; }
+.compare td .fly .hrs { color: var(--text); font-weight: 500; }
+.compare td .fly .price { font-size: 11px; color: var(--text-muted); }
+.crowd-chip { font-size: 10px; padding: 3px 8px; border-radius: 100px; letter-spacing: 0.5px; text-transform: uppercase; }
+.crowd-chip.low { background: rgba(127,195,168,0.15); color: var(--green); }
+.crowd-chip.med { background: rgba(245,210,138,0.15); color: var(--accent); }
+.crowd-chip.high { background: rgba(232,154,122,0.15); color: var(--coral); }
+.dots { display: inline-flex; gap: 3px; }
+.dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--surface-2); border: 1px solid var(--border-strong); }
+.dots.toddler i.on { background: var(--green); border-color: var(--green); }
+.dots.cost i.on { background: var(--coral); border-color: var(--coral); }
+.mini-badge { font-size: 10px; padding: 2px 7px; border-radius: 4px; letter-spacing: 0.5px; text-transform: uppercase; }
+.mini-badge.nonstop { background: rgba(127,195,168,0.15); color: var(--green); }
+.mini-badge.connect { background: rgba(232,154,122,0.15); color: var(--coral); }
+.tz-chip { font-size: 11px; padding: 2px 8px; border-radius: 100px; background: var(--surface-2); }
+.tz-chip.easy { color: var(--green); }
+.tz-chip.med { color: var(--accent); }
+.tz-chip.hard { color: var(--coral); }
+
+/* ===== MODAL ===== */
+.modal-overlay { position: fixed; inset: 0; background: rgba(5,8,15,0.85); backdrop-filter: blur(12px); display: none; align-items: flex-start; justify-content: center; z-index: 100; padding: 40px 20px; overflow-y: auto; }
+.modal-overlay.active { display: flex; animation: fadeIn 0.3s ease-out; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+.modal { background: var(--surface); border-radius: 24px; max-width: 940px; width: 100%; border: 1px solid var(--border); overflow: hidden; animation: slideUp 0.5s cubic-bezier(0.2,0.9,0.3,1); }
+@keyframes slideUp { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: translateY(0); } }
+.modal-hero { height: 380px; position: relative; overflow: hidden; }
+.modal-close { position: absolute; top: 20px; right: 20px; width: 40px; height: 40px; border-radius: 50%; background: rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.2); color: white; cursor: pointer; font-size: 20px; display: flex; align-items: center; justify-content: center; z-index: 5; backdrop-filter: blur(10px); transition: background 0.2s; }
+.modal-close:hover { background: rgba(0,0,0,0.8); }
+.modal-title-wrap { position: absolute; bottom: 24px; left: 32px; right: 32px; z-index: 4; pointer-events: none; }
+.modal-title-wrap .tag { display: inline-block; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--accent); background: rgba(0,0,0,0.4); padding: 4px 12px; border-radius: 100px; margin-bottom: 10px; backdrop-filter: blur(10px); }
+.modal-title-wrap h3 { font-size: 38px; font-weight: 400; letter-spacing: -0.02em; line-height: 1.1; text-shadow: 0 2px 12px rgba(0,0,0,0.6); }
+.modal-hero-gradient { position: absolute; inset: 0; background: linear-gradient(180deg, transparent 40%, rgba(0,0,0,0.7)); pointer-events: none; z-index: 2; }
+
+/* gallery */
+.gallery { position: absolute; inset: 0; overflow: hidden; background: var(--surface-2); }
+.gallery-track { display: flex; width: 100%; height: 100%; transition: transform 0.45s cubic-bezier(0.2,0.9,0.3,1); will-change: transform; }
+.gallery-slide { flex: 0 0 100%; height: 100%; position: relative; }
+.gallery-slide img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.gallery-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border-radius: 50%; background: rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.15); color: white; font-size: 24px; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; z-index: 3; backdrop-filter: blur(10px); transition: background 0.2s; padding: 0; }
+.gallery-nav:hover { background: rgba(0,0,0,0.8); }
+.gallery-nav.prev { left: 14px; } .gallery-nav.next { right: 14px; }
+.gallery-dots { position: absolute; bottom: 84px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; z-index: 3; max-width: 80%; flex-wrap: wrap; justify-content: center; padding: 6px 10px; background: rgba(0,0,0,0.35); border-radius: 100px; backdrop-filter: blur(10px); }
+.gallery-dot { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,0.45); border: none; cursor: pointer; padding: 0; transition: all 0.2s; }
+.gallery-dot.active { background: white; transform: scale(1.3); }
+.gallery-counter { position: absolute; top: 16px; left: 16px; z-index: 3; font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: white; background: rgba(0,0,0,0.45); padding: 5px 12px; border-radius: 100px; backdrop-filter: blur(10px); }
+.gallery-credit { position: absolute; top: 16px; right: 72px; z-index: 3; font-size: 11px; color: rgba(255,255,255,0.8); background: rgba(0,0,0,0.45); padding: 5px 12px; border-radius: 100px; backdrop-filter: blur(10px); text-decoration: none; max-width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gallery-credit:hover { background: rgba(0,0,0,0.8); }
+
+.modal-body { padding: 32px; }
+.modal-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 24px; }
+.cost { background: var(--surface-2); padding: 18px; border-radius: 14px; border: 1px solid var(--border); }
+.cost .origin { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+.cost .amount { font-size: 26px; font-weight: 400; margin-bottom: 4px; letter-spacing: -0.01em; }
+.cost .note { font-size: 12px; color: var(--text-dim); }
+.cost .badge { margin-bottom: 8px; }
+.badge.nonstop { background: rgba(127,195,168,0.15); color: var(--green); }
+.badge.connect { background: rgba(232,154,122,0.15); color: var(--coral); }
+
+.toddler-panel { background: linear-gradient(135deg, rgba(127,195,168,0.08), rgba(245,210,138,0.05)); border: 1px solid rgba(127,195,168,0.2); border-radius: 14px; padding: 18px; margin-bottom: 24px; }
+.toddler-panel h4 { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--green); margin-bottom: 14px; }
+.toddler-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 14px; }
+.toddler-stat .label { font-size: 10px; letter-spacing: 1px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 4px; }
+.toddler-stat .val { font-size: 15px; color: var(--text); }
+
+.modal-section { margin-bottom: 24px; }
+.modal-section h4 { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--accent); margin-bottom: 10px; }
+.modal-section p { font-size: 15px; color: var(--text); line-height: 1.7; }
+.modal-proscon { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.modal-proscon > div { background: var(--surface-2); padding: 20px; border-radius: 14px; }
+.pros-title { color: var(--green); } .cons-title { color: var(--coral); }
+.proscon-title { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 12px; }
+.modal-proscon ul { list-style: none; padding: 0; }
+.modal-proscon li { font-size: 14px; color: var(--text-dim); padding: 6px 0 6px 20px; position: relative; line-height: 1.5; }
+.modal-proscon li::before { content: ''; position: absolute; left: 0; top: 14px; width: 8px; height: 8px; border-radius: 50%; }
+.pros-list li::before { background: var(--green); } .cons-list li::before { background: var(--coral); }
+
+footer { padding: 60px 24px; text-align: center; color: var(--text-muted); font-size: 13px; border-top: 1px solid var(--border); margin-top: 80px; }
+footer a { color: var(--accent); text-decoration: none; }
+.photo-status { position: fixed; bottom: 24px; right: 24px; background: rgba(26,31,46,0.95); border: 1px solid var(--border); padding: 12px 16px; border-radius: 12px; font-size: 12px; color: var(--text-dim); backdrop-filter: blur(10px); z-index: 50; display: none; max-width: 320px; }
+.photo-status.visible { display: block; }
+.photo-status strong { color: var(--text); display: block; margin-bottom: 4px; }
+.photo-status code { background: rgba(0,0,0,0.4); padding: 2px 6px; border-radius: 4px; color: var(--accent); font-size: 11px; }
+.diag { position: fixed; top: 12px; left: 12px; z-index: 200; background: rgba(232,154,122,0.95); color: #1a0e0a; padding: 10px 14px; border-radius: 10px; font-size: 12px; max-width: 420px; box-shadow: 0 4px 20px rgba(0,0,0,0.4); display: none; }
+.diag.visible { display: block; }
+.diag strong { display: block; margin-bottom: 4px; }
+.diag pre { font-size: 11px; white-space: pre-wrap; margin-top: 6px; max-height: 120px; overflow: auto; }
+.buildstamp { position: fixed; bottom: 8px; left: 10px; font-size: 10px; color: var(--text-muted); opacity: 0.5; z-index: 40; letter-spacing: 1px; }
+
+/* ===== LIGHTBOX ===== */
+.lightbox { position: fixed; inset: 0; background: rgba(3,5,10,0.96); z-index: 200; display: none; align-items: center; justify-content: center; flex-direction: column; backdrop-filter: blur(8px); }
+.lightbox.active { display: flex; animation: fadeIn 0.2s ease-out; }
+.lightbox-img { max-width: 92vw; max-height: 84vh; object-fit: contain; border-radius: 8px; box-shadow: 0 20px 80px rgba(0,0,0,0.6); user-select: none; }
+.lightbox-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 56px; height: 56px; border-radius: 50%; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15); color: white; font-size: 30px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background 0.2s; }
+.lightbox-nav:hover { background: rgba(255,255,255,0.18); }
+.lightbox-nav.prev { left: 24px; } .lightbox-nav.next { right: 24px; }
+.lightbox-close { position: absolute; top: 20px; right: 24px; width: 44px; height: 44px; border-radius: 50%; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15); color: white; font-size: 22px; cursor: pointer; }
+.lightbox-meta { position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); display: flex; gap: 14px; align-items: center; font-size: 12px; color: var(--text-dim); background: rgba(0,0,0,0.5); padding: 8px 16px; border-radius: 100px; max-width: 90vw; }
+.lightbox-meta a { color: var(--accent); text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 50vw; }
+.lightbox-meta .counter { letter-spacing: 2px; color: var(--text); }
+.gallery-slide img { cursor: zoom-in; }
+@media (max-width: 640px) {
+  .lightbox-nav { width: 44px; height: 44px; font-size: 24px; }
+  .lightbox-nav.prev { left: 8px; } .lightbox-nav.next { right: 8px; }
+  .lightbox-img { max-width: 100vw; max-height: 80vh; border-radius: 0; }
+  .lightbox-meta a { max-width: 40vw; }
+}
+
+/* ===== TRAVELERS ANIMATION ===== */
+.travelers { padding: 90px 24px 70px; max-width: 1280px; margin: 0 auto; text-align: center; }
+.travelers h2 { font-size: clamp(28px, 4vw, 44px); font-weight: 400; margin-bottom: 12px; }
+.travelers .sub { color: var(--text-dim); font-size: 15px; margin-bottom: 36px; }
+.travelers-stage { position: relative; background: radial-gradient(ellipse 70% 50% at 50% 30%, rgba(127,183,212,0.12), transparent 70%), linear-gradient(180deg, var(--surface) 0%, var(--bg-soft) 100%); border: 1px solid var(--border); border-radius: 24px; padding: 28px 24px 20px; overflow: hidden; }
+.travelers-stage svg { width: 100%; height: auto; display: block; }
+.tv-route { fill: none; stroke: var(--text-muted); stroke-width: 1.5; stroke-dasharray: 1 8; stroke-linecap: round; opacity: 0.5; }
+.tv-citylabel { fill: var(--text-dim); font-size: 13px; letter-spacing: 2px; text-transform: uppercase; }
+.tv-meet { fill: var(--green); }
+.tv-meetlabel { fill: var(--green); font-size: 11px; letter-spacing: 2.5px; }
+.tv-plane { fill: var(--accent); filter: drop-shadow(0 0 8px rgba(245,210,138,0.5)); }
+.tv-ground { fill: rgba(255,255,255,0.04); stroke: rgba(255,255,255,0.06); }
+.tv-shadow { fill: rgba(0,0,0,0.35); }
+.tv-group { cursor: pointer; }
+/* IMPORTANT: animate INNER wrappers only — outer <g> keeps SVG translate attr */
+.tv-bob { animation: tv-bob 3.4s ease-in-out infinite; }
+.tv-group:hover .tv-bob { animation-duration: 1.2s; }
+@keyframes tv-bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+.tv-wave { transform-origin: 0 0; animation: tv-wave 1.3s ease-in-out infinite; }
+@keyframes tv-wave { 0%,100% { transform: rotate(-12deg); } 50% { transform: rotate(20deg); } }
+.tv-wheel { animation: tv-roll 2.6s linear infinite; transform-origin: center; transform-box: fill-box; }
+@keyframes tv-roll { to { transform: rotate(360deg); } }
+.tv-group { cursor: pointer; }
+@keyframes tv-jump { 0% { transform: translateY(0) } 35% { transform: translateY(-18px) } 55% { transform: translateY(0) } 72% { transform: translateY(-7px) } 100% { transform: translateY(0) } }
+.tv-heart { position: absolute; font-size: 18px; pointer-events: none; animation: tv-heart 1.3s ease-out forwards; will-change: transform, opacity; }
+@keyframes tv-heart { 0% { transform: translate(-50%,0) scale(0.6); opacity: 0 } 15% { opacity: 1 } 100% { transform: translate(-50%,-90px) scale(1.2); opacity: 0 } }
+@media (max-width: 640px) {
+  .travelers { padding: 60px 14px 50px; }
+  .travelers-stage { padding: 14px 10px; border-radius: 16px; }
+  .tv-citylabel { font-size: 11px; }
+}
+
+/* ===== MOBILE ===== */
+@media (max-width: 900px) {
+  .section { padding: 70px 20px; }
+  .map-wrap { padding: 16px; }
+  .dest-grid { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+}
+@media (max-width: 640px) {
+  .hero { min-height: 100svh; height: auto; padding: 100px 20px 60px; }
+  .hero h1 { font-size: 40px; }
+  .hero-meta { gap: 16px; font-size: 11px; flex-direction: column; align-items: center; }
+  .nav { gap: 18px; font-size: 11px; padding: 12px 16px; }
+  .section { padding: 56px 16px; }
+  .toolbar { padding: 12px; gap: 8px; }
+  .toolbar-label { display: none; }
+  .result-count { width: 100%; text-align: center; margin: 4px 0 0; }
+  .dest-grid { grid-template-columns: 1fr; }
+  .modal-overlay { padding: 0; }
+  .modal { border-radius: 0; min-height: 100vh; }
+  .modal-hero { height: 280px; }
+  .modal-title-wrap h3 { font-size: 28px; }
+  .modal-body { padding: 20px; }
+  .modal-grid, .modal-proscon { grid-template-columns: 1fr; gap: 12px; }
+  .gallery-credit { display: none; }
+  .modal-title-wrap { left: 20px; right: 20px; bottom: 20px; }
+  .map-wrap { padding: 12px; border-radius: 16px; }
+  #world-map { aspect-ratio: 1 / 1; min-height: 360px; }
+  .map-tooltip { width: 240px; padding: 12px; font-size: 11.5px; }
+  .map-tooltip .tt-name { font-size: 15px; }
+  .map-marker text { font-size: 9.5px; }
+  .compare th, .compare td { padding: 10px 8px; }
+  .scroll-hint { display: none; }
+  .buildstamp { font-size: 9px; }
+}
+</style>
+</head>
+<body>
+
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="stars"></div>
+  <svg class="hero-mountains" viewBox="0 0 1920 600" preserveAspectRatio="xMidYMax slice">
+    <defs>
+      <linearGradient id="m1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1a2340"/><stop offset="100%" stop-color="#0a0e1a"/></linearGradient>
+      <linearGradient id="m2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#243055"/><stop offset="100%" stop-color="#141a2c"/></linearGradient>
+      <linearGradient id="m3" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2e3a65"/><stop offset="100%" stop-color="#1a2340"/></linearGradient>
+    </defs>
+    <path d="M0,600 L0,380 L180,240 L320,320 L480,180 L640,280 L820,160 L980,260 L1140,140 L1320,280 L1480,200 L1680,320 L1920,220 L1920,600 Z" fill="url(#m3)" opacity="0.7"/>
+    <path d="M0,600 L0,440 L140,340 L280,400 L440,300 L620,380 L800,280 L960,360 L1160,280 L1340,380 L1540,320 L1740,400 L1920,340 L1920,600 Z" fill="url(#m2)" opacity="0.85"/>
+    <path d="M0,600 L0,500 L200,420 L380,480 L560,400 L760,460 L960,400 L1180,460 L1380,420 L1580,480 L1780,440 L1920,460 L1920,600 Z" fill="url(#m1)"/>
+    <circle cx="1500" cy="180" r="40" fill="#f5d28a" opacity="0.9"/><circle cx="1500" cy="180" r="60" fill="#f5d28a" opacity="0.15"/>
+  </svg>
+  <div class="hero-content">
+    <label class="lang-switch hero-lang" title="English / Русский">
+      <span>EN</span>
+      <input type="checkbox" id="lang-toggle-hero"><span class="track"><span class="knob"></span></span>
+      <span>RU</span>
+    </label>
+    <div class="hero-kicker" data-i="hero.kicker">Two weeks · August 2026 · Nature first</div>
+    <h1 data-i="hero.h1">Where the <em>mountains</em>, <em>water</em>, and <em>quiet</em> meet</h1>
+    <p class="hero-sub" data-i="hero.sub"></p>
+    <div class="hero-meta">
+      <span><span class="dot"></span><span id="hero-count">12</span> <span data-i="hero.m1">destinations</span></span>
+      <span><span class="dot"></span><span data-i="hero.m2">2 origins</span></span>
+      <span><span class="dot"></span><span data-i="hero.m3">Toddler-tested criteria</span></span>
+    </div>
+  </div>
+  <div class="scroll-hint">Scroll to explore ↓</div>
+</section>
+
+<section class="travelers" id="travelers">
+  <div class="section-kicker" data-i="crew.kicker">The crew</div>
+  <h2 class="serif" data-i="crew.h2">Three families, three airports, one meeting point</h2>
+  <p class="sub" data-i="crew.sub">San Francisco · Munich · Kyiv — all converging on two weeks in August.</p>
+  <div class="travelers-stage" id="travelers-stage">
+    <svg viewBox="0 0 1200 480" xmlns="http://www.w3.org/2000/svg" aria-label="Travelers animation">
+      <defs>
+        <!-- top-down airplane silhouette (nose points +x for rotate=auto) -->
+        <path id="tv-plane-shape" fill="#f5d28a" d="
+          M 13 0 L 9 -1.6 L 2 -1.6
+          L -3 -10 L -6 -10 L -3 -1.6
+          L -9 -1.6 L -12 -5 L -14 -5 L -12 0 L -14 5 L -12 5 L -9 1.6
+          L -3 1.6 L -6 10 L -3 10 L 2 1.6
+          L 9 1.6 Z"/>
+        <!-- skin tones -->
+        <radialGradient id="tv-skin"><stop offset="0%" stop-color="#fadcc4"/><stop offset="100%" stop-color="#f0c8a8"/></radialGradient>
+      </defs>
+
+      <!-- ground platforms -->
+      <ellipse class="tv-ground" cx="180"  cy="380" rx="160" ry="34"/>
+      <ellipse class="tv-ground" cx="600"  cy="380" rx="200" ry="38"/>
+      <ellipse class="tv-ground" cx="1040" cy="380" rx="130" ry="32"/>
+
+      <!-- meeting point -->
+      <g transform="translate(600,120)">
+        <circle class="tv-meet" r="7"/>
+        <circle class="tv-meet" r="7" opacity="0.4">
+          <animate attributeName="r" values="7;24;7" dur="2.8s" repeatCount="indefinite"/>
+          <animate attributeName="opacity" values="0.4;0;0.4" dur="2.8s" repeatCount="indefinite"/>
+        </circle>
+        <text class="tv-meetlabel" y="-18" text-anchor="middle" data-i="crew.meet">SOMEWHERE GREEN</text>
+      </g>
+
+      <!-- routes -->
+      <path id="tv-r-sfo"  class="tv-route" d="M 180 330 Q 320 40, 600 120"/>
+      <path id="tv-r-muc"  class="tv-route" d="M 600 330 Q 640 230, 600 120"/>
+      <path id="tv-r-kyiv" class="tv-route" d="M 1040 330 Q 880 50, 600 120"/>
+
+      <!-- planes -->
+      <g class="tv-plane"><use href="#tv-plane-shape"/>
+        <animateMotion dur="9s" repeatCount="indefinite" rotate="auto"><mpath href="#tv-r-sfo"/></animateMotion></g>
+      <g class="tv-plane"><use href="#tv-plane-shape"/>
+        <animateMotion dur="4.5s" repeatCount="indefinite" rotate="auto" begin="1s"><mpath href="#tv-r-muc"/></animateMotion></g>
+      <g class="tv-plane"><use href="#tv-plane-shape"/>
+        <animateMotion dur="7s" repeatCount="indefinite" rotate="auto" begin="2s"><mpath href="#tv-r-kyiv"/></animateMotion></g>
+
+      <!-- labels -->
+      <text class="tv-citylabel" x="180"  y="438" text-anchor="middle" data-i="crew.sfo">San Francisco</text>
+      <text class="tv-citylabel" x="600"  y="438" text-anchor="middle" data-i="crew.muc">Munich</text>
+      <text class="tv-citylabel" x="1040" y="438" text-anchor="middle" data-i="crew.kyiv">Kyiv</text>
+
+      <!-- ============ SFO: Dad + Mom + toddler walking between them ============ -->
+      <g class="tv-group" transform="translate(180,378)">
+        <ellipse class="tv-shadow" cx="-32" cy="2" rx="14" ry="5"/>
+        <ellipse class="tv-shadow" cx="0"   cy="2" rx="8"  ry="3.5"/>
+        <ellipse class="tv-shadow" cx="32"  cy="2" rx="14" ry="5"/>
+        <ellipse class="tv-shadow" cx="62"  cy="3" rx="11" ry="4"/>
+
+        <!-- DAD (left, holding toddler's hand) -->
+        <g transform="translate(-32,0)"><g class="tv-bob" style="animation-delay:-.2s">
+          <path d="M-6,0 L-6,-6 M6,0 L6,-6" stroke="#2d4458" stroke-width="6" stroke-linecap="round"/>
+          <rect x="-10" y="-38" width="20" height="34" rx="10" fill="#5a8bb0"/>
+          <path d="M-9,-30 L-14,-12 M9,-30 L20,-10" stroke="#5a8bb0" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="0" cy="-48" r="10" fill="url(#tv-skin)"/>
+          <path d="M-10,-50 Q0,-62 10,-50 L10,-48 Q0,-56 -10,-48 Z" fill="#3a3024"/>
+        </g></g>
+
+        <!-- TODDLER (standing, both hands held) -->
+        <g transform="translate(0,0)"><g class="tv-bob" style="animation-delay:-.55s">
+          <path d="M-3,0 L-3,-2 M3,0 L3,-2" stroke="#b89058" stroke-width="3.5" stroke-linecap="round"/>
+          <rect x="-5.5" y="-16" width="11" height="15" rx="5.5" fill="#f5d28a"/>
+          <!-- arms reaching up to parents -->
+          <path d="M-5,-12 L-12,-18 M5,-12 L12,-18" stroke="#f5d28a" stroke-width="3.5" stroke-linecap="round"/>
+          <circle cx="0" cy="-21" r="6" fill="url(#tv-skin)"/>
+          <path d="M-5,-23 Q0,-29 5,-23" fill="none" stroke="#5a3a24" stroke-width="3.5" stroke-linecap="round"/>
+        </g></g>
+
+        <!-- MOM (right, holding toddler's hand) -->
+        <g transform="translate(32,0)"><g class="tv-bob" style="animation-delay:-.9s">
+          <path d="M-5,0 L-5,-6 M5,0 L5,-6" stroke="#8a4a3a" stroke-width="5.5" stroke-linecap="round"/>
+          <path d="M0,-36 L-11,0 L11,0 Z" fill="#e89a7a"/>
+          <rect x="-8" y="-38" width="16" height="14" rx="8" fill="#e89a7a"/>
+          <path d="M-7,-30 L-20,-10 M7,-30 L13,-12" stroke="#e89a7a" stroke-width="5.5" stroke-linecap="round"/>
+          <circle cx="0" cy="-47" r="9.5" fill="url(#tv-skin)"/>
+          <path d="M-9,-49 Q0,-60 9,-49 M-9,-49 Q-11,-40 -7,-36 M9,-49 Q11,-40 7,-36" fill="none" stroke="#5a3a24" stroke-width="5" stroke-linecap="round"/>
+        </g></g>
+
+        <!-- wheelie suitcase -->
+        <g transform="translate(56,0)">
+          <rect x="0" y="-20" width="14" height="22" rx="3.5" fill="#3a4466"/>
+          <path d="M2,-20 L2,-30" stroke="#3a4466" stroke-width="3" stroke-linecap="round"/>
+          <circle class="tv-wheel" cx="3" cy="4" r="2.5" fill="#2a3350"/>
+          <circle class="tv-wheel" cx="11" cy="4" r="2.5" fill="#2a3350"/>
+        </g>
+      </g>
+
+      <!-- ============ MUNICH: four women — Grandma · Mom · daughter 18 · daughter 16 ============ -->
+      <g class="tv-group" transform="translate(600,378)">
+        <ellipse class="tv-shadow" cx="-64" cy="2" rx="13" ry="5"/>
+        <ellipse class="tv-shadow" cx="-22" cy="2" rx="14" ry="5"/>
+        <ellipse class="tv-shadow" cx="22"  cy="2" rx="14" ry="5"/>
+        <ellipse class="tv-shadow" cx="62"  cy="2" rx="12" ry="5"/>
+
+        <!-- GRANDMA (65, chestnut shoulder-length bob, scarf) -->
+        <g transform="translate(-64,0)"><g class="tv-bob" style="animation-delay:-.1s">
+          <path d="M-5,0 L-5,-6 M5,0 L5,-6" stroke="#5a4a6a" stroke-width="5.5" stroke-linecap="round"/>
+          <path d="M0,-36 L-11,-2 L11,-2 Z" fill="#9b88c4"/>
+          <rect x="-8" y="-38" width="16" height="14" rx="8" fill="#9b88c4"/>
+          <path d="M-7,-30 L-12,-13 M7,-30 L12,-13" stroke="#9b88c4" stroke-width="5.5" stroke-linecap="round"/>
+          <!-- hair: full shape behind head down to shoulders -->
+          <path d="M0,-58 C-14,-58 -15,-46 -14,-38 L-12,-30 C-10,-28 -8,-30 -8,-33 L-8,-46 C-5,-50 5,-50 8,-46 L8,-33 C8,-30 10,-28 12,-30 L14,-38 C15,-46 14,-58 0,-58 Z" fill="#8a5a3a"/>
+          <circle cx="0" cy="-47" r="9.5" fill="url(#tv-skin)"/>
+          <!-- bangs: filled crescent covering top of forehead -->
+          <path d="M-9.5,-47 A9.5,9.5 0 0 1 9.5,-47 Q5,-52 0,-51 Q-5,-52 -9.5,-47 Z" fill="#8a5a3a"/>
+          <!-- scarf -->
+          <path d="M-7,-37 Q0,-33 7,-37" stroke="#e89a7a" stroke-width="4" stroke-linecap="round" fill="none"/>
+          <path d="M3,-35 L6,-26" stroke="#e89a7a" stroke-width="4" stroke-linecap="round"/>
+        </g></g>
+
+        <!-- MOM (mid-length brown hair) -->
+        <g transform="translate(-22,0)"><g class="tv-bob" style="animation-delay:-.7s">
+          <path d="M-5,0 L-5,-6 M5,0 L5,-6" stroke="#2d6a4a" stroke-width="5.5" stroke-linecap="round"/>
+          <path d="M0,-36 L-11,0 L11,0 Z" fill="#7fc3a8"/>
+          <rect x="-8" y="-38" width="16" height="14" rx="8" fill="#7fc3a8"/>
+          <path d="M-7,-30 L-12,-12 M7,-30 L12,-12" stroke="#7fc3a8" stroke-width="5.5" stroke-linecap="round"/>
+          <path d="M0,-58 C-14,-58 -15,-46 -14,-36 L-11,-24 C-9,-22 -8,-24 -8,-28 L-8,-46 C-5,-50 5,-50 8,-46 L8,-28 C8,-24 9,-22 11,-24 L14,-36 C15,-46 14,-58 0,-58 Z" fill="#6a4a2a"/>
+          <circle cx="0" cy="-47" r="9.5" fill="url(#tv-skin)"/>
+          <path d="M-9.5,-47 A9.5,9.5 0 0 1 9.5,-47 Q5,-52 0,-51 Q-5,-52 -9.5,-47 Z" fill="#6a4a2a"/>
+        </g></g>
+
+        <!-- DAUGHTER 18 (tallest; long dark hair, A-line dress, crossbody, phone) -->
+        <g transform="translate(22,0)"><g class="tv-bob" style="animation-delay:-1.3s">
+          <path d="M-5,0 L-5,-6 M5,0 L5,-6" stroke="#3a4a6a" stroke-width="5.5" stroke-linecap="round"/>
+          <!-- dress -->
+          <path d="M0,-38 L-12,0 L12,0 Z" fill="#7fb7d4"/>
+          <rect x="-8" y="-40" width="16" height="14" rx="8" fill="#7fb7d4"/>
+          <path d="M-7,-32 L-12,-14 M7,-32 L15,-20" stroke="#7fb7d4" stroke-width="5.5" stroke-linecap="round"/>
+          <!-- crossbody strap + bag -->
+          <path d="M-6,-36 L9,-12" stroke="#2a2a2a" stroke-width="2"/>
+          <rect x="7" y="-14" width="8" height="6" rx="2" fill="#2a2a2a"/>
+          <!-- phone -->
+          <rect x="13" y="-24" width="5.5" height="9" rx="1.5" fill="#1a1f2e" stroke="#f5d28a" stroke-width="0.7"/>
+          <!-- long hair behind, down past shoulders -->
+          <path d="M0,-61 C-15,-61 -16,-48 -15,-38 L-12,-18 C-10,-16 -8,-18 -8,-24 L-8,-48 C-5,-52 5,-52 8,-48 L8,-24 C8,-18 10,-16 12,-18 L15,-38 C16,-48 15,-61 0,-61 Z" fill="#2e2218"/>
+          <circle cx="0" cy="-50" r="10" fill="url(#tv-skin)"/>
+          <path d="M-10,-50 A10,10 0 0 1 10,-50 Q5,-55 0,-54 Q-5,-55 -10,-50 Z" fill="#2e2218"/>
+        </g></g>
+
+        <!-- DAUGHTER 16 (slightly shorter; high ponytail, dress, tote) -->
+        <g transform="translate(62,0)"><g class="tv-bob" style="animation-delay:-1.9s">
+          <path d="M-5,0 L-5,-5 M5,0 L5,-5" stroke="#8a5a3a" stroke-width="5" stroke-linecap="round"/>
+          <path d="M0,-34 L-10,-2 L10,-2 Z" fill="#f5d28a"/>
+          <rect x="-7" y="-36" width="14" height="13" rx="7" fill="#f5d28a"/>
+          <path d="M-6,-28 L-11,-12 M6,-28 L13,-14" stroke="#f5d28a" stroke-width="5" stroke-linecap="round"/>
+          <!-- tote bag -->
+          <path d="M11,-14 Q15,-10 14,-2" stroke="#6a4a2a" stroke-width="2" fill="none"/>
+          <rect x="10" y="-4" width="9" height="9" rx="2" fill="#6a4a2a"/>
+          <!-- hair: bun-top + full back coverage -->
+          <path d="M0,-55 C-12,-55 -13,-46 -12,-39 C-11,-36 -8,-36 -8,-39 L-8,-45 C-5,-49 5,-49 8,-45 L8,-39 C8,-36 11,-36 12,-39 C13,-46 12,-55 0,-55 Z" fill="#7a5a34"/>
+          <!-- ponytail swoop -->
+          <path d="M3,-54 Q12,-56 14,-46 Q15,-36 11,-28 Q11,-40 7,-50 Z" fill="#7a5a34"/>
+          <circle cx="0" cy="-45" r="9" fill="url(#tv-skin)"/>
+          <path d="M-9,-45 A9,9 0 0 1 9,-45 Q5,-49.5 0,-49 Q-5,-49.5 -9,-45 Z" fill="#7a5a34"/>
+          <!-- small hair tie -->
+          <circle cx="5" cy="-53" r="2" fill="#e89a7a"/>
+        </g></g>
+
+        <!-- luggage -->
+        <g transform="translate(-92,0)">
+          <rect x="0" y="-22" width="16" height="24" rx="4" fill="#3a4466"/>
+          <path d="M3,-22 L3,-32" stroke="#3a4466" stroke-width="3" stroke-linecap="round"/>
+          <circle class="tv-wheel" cx="3" cy="4" r="2.5" fill="#2a3350"/>
+          <circle class="tv-wheel" cx="13" cy="4" r="2.5" fill="#2a3350"/>
+        </g>
+      </g>
+
+      <!-- ============ KYIV: one man, waving ============ -->
+      <g class="tv-group" transform="translate(1040,378)">
+        <ellipse class="tv-shadow" cx="0" cy="2" rx="14" ry="5"/>
+        <g><g class="tv-bob" style="animation-delay:-.4s">
+          <!-- backpack behind -->
+          <rect x="-16" y="-34" width="10" height="20" rx="4" fill="#4a5a7a"/>
+          <path d="M-6,0 L-6,-6 M6,0 L6,-6" stroke="#6a4a2a" stroke-width="6" stroke-linecap="round"/>
+          <rect x="-10" y="-38" width="20" height="34" rx="10" fill="#e8b86a"/>
+          <path d="M-9,-30 L-14,-12" stroke="#e8b86a" stroke-width="6" stroke-linecap="round"/>
+          <!-- waving arm (inner wrapper animates rotation around shoulder) -->
+          <g transform="translate(9,-30)"><g class="tv-wave">
+            <path d="M0,0 L10,-16" stroke="#e8b86a" stroke-width="6" stroke-linecap="round"/>
+            <circle cx="11" cy="-18" r="3" fill="url(#tv-skin)"/>
+          </g></g>
+          <circle cx="0" cy="-48" r="10" fill="url(#tv-skin)"/>
+          <path d="M-10,-50 Q0,-62 10,-50 L10,-48 Q0,-56 -10,-48 Z" fill="#4a3a24"/>
+        </g></g>
+      </g>
+    </svg>
+  </div>
+</section>
+
+<nav class="nav">
+  <a href="#travelers" data-i="nav.crew">Crew</a>
+  <a href="#map" data-i="nav.map">Map</a>
+  <a href="#destinations" data-i="nav.cards">Cards</a>
+  <a href="#compare" data-i="nav.compare">Compare</a>
+  <label class="lang-switch" title="English / Русский">
+    <span>EN</span>
+    <input type="checkbox" id="lang-toggle"><span class="track"><span class="knob"></span></span>
+    <span>RU</span>
+  </label>
+</nav>
+
+<section class="section" id="map">
+  <div class="section-header">
+    <div class="section-kicker" data-i="map.kicker">Atlas</div>
+    <h2 class="serif" data-i="map.h2">The shortlist, mapped</h2>
+    <p class="section-desc" data-i="map.sub"></p>
+  </div>
+  <div class="map-wrap">
+    <div id="world-map"></div>
+    <div class="map-legend">
+      <span><span class="pin" style="background:#7fc3a8"></span><span data-i="map.leg.both">Nonstop from both</span></span>
+      <span><span class="pin" style="background:#7fb7d4"></span><span data-i="map.leg.one">Nonstop from one</span></span>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="destinations">
+  <div class="section-header">
+    <div class="section-kicker" data-i="dest.kicker">The destinations</div>
+    <h2 class="serif" data-i="dest.h2">Twelve places worth the flight</h2>
+    <p class="section-desc" data-i="dest.sub"></p>
+  </div>
+
+  <div class="toolbar">
+    <div class="toolbar-group">
+      <span class="toolbar-label" data-i="tb.sort">Sort</span>
+      <select id="sort">
+        <option value="default" data-i="sort.default">Curated order</option>
+        <option value="toddler" data-i="sort.toddler">Toddler-friendly ↓</option>
+        <option value="cost" data-i="sort.cost">Cheapest first</option>
+        <option value="sfo" data-i="sort.sfo">Shortest from SFO</option>
+        <option value="muc" data-i="sort.muc">Shortest from MUC</option>
+        <option value="name" data-i="sort.name">Name A–Z</option>
+      </select>
+    </div>
+    <div class="toolbar-group" id="filters">
+      <span class="toolbar-label" data-i="tb.filter">Filter</span>
+      <button class="chip" data-filter="toddler4" data-i="f.toddler">★ 4+ toddler</button>
+      <button class="chip" data-filter="nonstop-sfo" data-i="f.nonstopSfo">Nonstop SFO</button>
+      <button class="chip" data-filter="nonstop-muc" data-i="f.nonstopMuc">Nonstop MUC</button>
+      <button class="chip" data-filter="budget" data-i="f.budget">$ ≤ 3</button>
+      <button class="chip" data-filter="cool" data-i="f.cool">Cool weather</button>
+    </div>
+    <span class="result-count" id="result-count"></span>
+  </div>
+
+  <div class="dest-grid" id="dest-grid"></div>
+</section>
+
+<section class="section" id="compare">
+  <div class="section-header">
+    <div class="section-kicker" data-i="cmp.kicker">Side by side</div>
+    <h2 class="serif" data-i="cmp.h2">The comparison table</h2>
+    <p class="section-desc" data-i="cmp.sub"></p>
+  </div>
+  <div class="compare-wrap"><div class="compare-scroll">
+    <table class="compare" id="compare-table"></table>
+  </div></div>
+</section>
+
+<div class="modal-overlay" id="modal"><div class="modal" id="modal-content"></div></div>
+
+<div class="lightbox" id="lightbox">
+  <img class="lightbox-img" id="lightbox-img" alt="">
+  <button class="lightbox-nav prev" id="lb-prev" aria-label="Previous">‹</button>
+  <button class="lightbox-nav next" id="lb-next" aria-label="Next">›</button>
+  <button class="lightbox-close" id="lb-close" aria-label="Close">×</button>
+  <div class="lightbox-meta"><span class="counter" id="lb-counter"></span><a id="lb-credit" target="_blank" rel="noopener"></a></div>
+</div>
+
+<footer data-i="footer"></footer>
+
+<div class="photo-status" id="photo-status"></div>
+<div class="diag" id="diag"></div>
+<div class="buildstamp" id="buildstamp"></div>
+
+<script>
+// ========== BUILD / DIAGNOSTICS ==========
+const BUILD = 'v2.2 · 2026-04-19';
+function diag(title, err) {
+  const el = document.getElementById('diag');
+  if (!el) return console.error(title, err);
+  el.innerHTML = `<strong>⚠ ${title}</strong>${err && err.message ? err.message : err || ''}<pre>${err && err.stack ? String(err.stack).slice(0, 400) : ''}</pre>`;
+  el.classList.add('visible');
+  console.error(title, err);
+}
+window.addEventListener('error', e => diag('Script error', e.error || e.message));
+window.addEventListener('unhandledrejection', e => diag('Unhandled promise rejection', e.reason));
+
+// ========== I18N ==========
+let lang = new URLSearchParams(location.search).get('lang') === 'ru' ? 'ru' : 'en';
+const STR = {
+  en: {
+    'nav.crew':'Crew','nav.map':'Map','nav.cards':'Cards','nav.compare':'Compare',
+    'hero.kicker':'Two weeks · August 2026 · Nature first',
+    'hero.h1':'Where the <em>mountains</em>, <em>water</em>, and <em>quiet</em> meet',
+    'hero.sub':'A curated set of family-friendly nature escapes reachable from San Francisco and Munich — chosen for August weather, gentle logistics with an 18-month-old, and landscapes that make the long flight worth it.',
+    'hero.m1':'destinations','hero.m2':'2 origins','hero.m3':'Toddler-tested criteria',
+    'crew.kicker':'The crew','crew.h2':'Three families, three airports, one meeting point',
+    'crew.sub':'San Francisco · Munich · Kyiv — all converging on two weeks in August.',
+    'crew.meet':'SOMEWHERE GREEN','crew.sfo':'San Francisco','crew.muc':'Munich','crew.kyiv':'Kyiv',
+    'map.kicker':'Atlas','map.h2':'The shortlist, mapped',
+    'map.sub':'Hover a pin for flights, weather and toddler score. Click to open the full card.',
+    'map.leg.both':'Nonstop from both','map.leg.one':'Nonstop from one',
+    'dest.kicker':'The destinations','dest.h2':'Twelve places worth the flight',
+    'dest.sub':'Filter by what matters to you. Badges show toddler-friendliness (★) and cost level ($).',
+    'tb.sort':'Sort','tb.filter':'Filter',
+    'sort.default':'Curated order','sort.toddler':'Toddler-friendly ↓','sort.cost':'Cheapest first','sort.sfo':'Shortest from SFO','sort.muc':'Shortest from MUC','sort.name':'Name A–Z',
+    'f.toddler':'★ 4+ toddler','f.nonstopSfo':'Nonstop SFO','f.nonstopMuc':'Nonstop MUC','f.budget':'$ ≤ 3','f.cool':'Cool weather',
+    'cmp.kicker':'Side by side','cmp.h2':'The comparison table','cmp.sub':'Click any column header to sort. Click a row to open details.',
+    'col.name':'Destination','col.overall':'Overall','col.bestFor':'Best for','col.sfo':'From SFO','col.muc':'From MUC','col.kyiv':'From Kyiv','col.weather':'Air','col.water':'Water','col.crowds':'Aug crowds','col.cost':'Cost',
+    'direct':'direct','stop':'1+ stop','nonstop':'Nonstop','connect':'Connection','both':'Both nonstop','one':'nonstop',
+    'm.from':'From','m.weather':'Weather in August','m.water':'Water','m.vibe':'The vibe','m.culture':'Culture & sightseeing','m.pros':'✦ Works well','m.cons':'◈ Plan around','m.panel':'✦ With an 18-month-old','m.overall':'Overall','m.toddler':'Toddler','m.health':'Healthcare','m.costlvl':'Cost level',
+    'tt.toddler':'Toddler','tt.cost':'Cost','tt.overall':'Overall','tt.hint':'Click for photos & full details →',
+    'crowds.low':'low','crowds.med':'med','crowds.high':'high',
+    'match':'match','dests':'destinations',
+    'footer':'Curated for two weeks in August 2026 · Flight estimates are peak-season ranges researched April 2026, not live quotes · Photos via Wikipedia / Wikivoyage / Openverse',
+  },
+  ru: {
+    'nav.crew':'Семья','nav.map':'Карта','nav.cards':'Карточки','nav.compare':'Сравнение',
+    'hero.kicker':'Две недели · Август 2026 · Природа прежде всего',
+    'hero.h1':'Где встречаются <em>горы</em>, <em>вода</em> и <em>тишина</em>',
+    'hero.sub':'Подборка семейных природных направлений, доступных из Сан-Франциско и Мюнхена — выбранных за августовскую погоду, мягкую логистику с полуторагодовалым ребёнком и пейзажи, ради которых стоит лететь.',
+    'hero.m1':'направлений','hero.m2':'2 точки вылета','hero.m3':'Критерии «с малышом»',
+    'crew.kicker':'Кто едет','crew.h2':'Три семьи, три аэропорта, одна точка встречи',
+    'crew.sub':'Сан-Франциско · Мюнхен · Киев — все сходятся на двух неделях в августе.',
+    'crew.meet':'ГДЕ-ТО ЗЕЛЕНО','crew.sfo':'Сан-Франциско','crew.muc':'Мюнхен','crew.kyiv':'Киев',
+    'map.kicker':'Атлас','map.h2':'Короткий список на карте',
+    'map.sub':'Наведите на точку — увидите перелёты, погоду и оценку «с малышом». Клик — полная карточка.',
+    'map.leg.both':'Прямой из обоих','map.leg.one':'Прямой из одного',
+    'dest.kicker':'Направления','dest.h2':'Двенадцать мест, стоящих перелёта',
+    'dest.sub':'Фильтруйте по тому, что важно. Значки: ★ — удобство с малышом, $ — уровень цен.',
+    'tb.sort':'Сортировка','tb.filter':'Фильтр',
+    'sort.default':'Кураторский порядок','sort.toddler':'Для малыша ↓','sort.cost':'Сначала дешёвые','sort.sfo':'Ближе из SFO','sort.muc':'Ближе из MUC','sort.name':'По алфавиту',
+    'f.toddler':'★ 4+ для малыша','f.nonstopSfo':'Прямой SFO','f.nonstopMuc':'Прямой MUC','f.budget':'$ ≤ 3','f.cool':'Прохладно',
+    'cmp.kicker':'Бок о бок','cmp.h2':'Сравнительная таблица','cmp.sub':'Клик по заголовку — сортировка. Клик по строке — детали.',
+    'col.name':'Направление','col.overall':'Итог','col.bestFor':'Ради чего','col.sfo':'Из SFO','col.muc':'Из MUC','col.kyiv':'Из Киева','col.weather':'Воздух','col.water':'Вода','col.crowds':'Толпы (авг)','col.cost':'Цена',
+    'direct':'прямой','stop':'1+ перес.','nonstop':'Прямой','connect':'С пересадкой','both':'Прямой из обоих','one':'прямой',
+    'm.from':'Из','m.weather':'Погода в августе','m.water':'Вода','m.vibe':'Атмосфера','m.culture':'Культура и достопримечательности','m.pros':'✦ Что хорошо','m.cons':'◈ К чему готовиться','m.panel':'✦ С 18-месячным','m.overall':'Итог','m.toddler':'С малышом','m.health':'Медицина','m.costlvl':'Уровень цен',
+    'tt.toddler':'С малышом','tt.cost':'Цена','tt.overall':'Итог','tt.hint':'Клик — фото и подробности →',
+    'crowds.low':'мало','crowds.med':'средне','crowds.high':'много',
+    'match':'подходят','dests':'направлений',
+    'footer':'Подборка на две недели в августе 2026 · Цены на авиабилеты — пиковые диапазоны, исследованы в апреле 2026, не живые котировки · Фото: Wikipedia / Wikivoyage / Openverse',
+  },
+};
+function T(k) { return (STR[lang] && STR[lang][k]) || STR.en[k] || k; }
+function L(obj, field) {
+  if (lang === 'ru' && obj[field + '_ru'] != null) return obj[field + '_ru'];
+  return obj[field];
+}
+function applyStaticI18n() {
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-i]').forEach(el => { el.innerHTML = T(el.dataset.i); });
+}
+
+// ========== STATE ==========
+let destinations = [];
+let photoManifest = {};
+const activeFilters = new Set();
+let sortMode = 'default';
+
+const ORIGINS = {
+  sfo: { code: 'SFO', name: 'San Francisco', lat: 37.62, lng: -122.38 },
+  muc: { code: 'MUC', name: 'Munich', lat: 48.35, lng: 11.78 },
+};
+
+// ========== HELPERS ==========
+const $ = sel => document.querySelector(sel);
+const $$ = sel => document.querySelectorAll(sel);
+
+function dotsHtml(n, max, cls) {
+  let h = '<span class="dots ' + cls + '">';
+  for (let i = 1; i <= max; i++) h += `<i class="${i <= n ? 'on' : ''}"></i>`;
+  return h + '</span>';
+}
+function costStr(n) { return '$'.repeat(n); }
+function tzClass(h) { const a = Math.abs(h); return a <= 2 ? 'easy' : a <= 5 ? 'med' : 'hard'; }
+function tzStr(h) { return h === 0 ? '±0h' : (h > 0 ? '+' : '') + h + 'h'; }
+function strollerLabel(s) { return { good: 'Stroller-friendly', mixed: 'Stroller + carrier', carrier: 'Carrier needed' }[s] || s; }
+function isCool(d) { const m = (d.weather.match(/(\d+)\s*[–-]\s*(\d+)\s*°F/) || []); return m[2] ? +m[2] <= 75 : false; }
+function weatherShort(d) { return L(d,'weather').replace(/^August\s*/i, '').split(/[,.;]/)[0].trim(); }
+function overallScore(d) {
+  // 1–5: toddler (×2) + value (6-cost) + access (both nonstop=5, one=3, none=1), averaged
+  const access = (d.sfo.nonstop ? 1 : 0) + (d.muc.nonstop ? 1 : 0);
+  const accessPts = access === 2 ? 5 : access === 1 ? 3 : 1;
+  const raw = (d.toddler.score * 2 + (6 - d.costLevel) + accessPts) / 4;
+  return Math.max(1, Math.min(5, Math.round(raw)));
+}
+
+// ========== LOAD ==========
+async function loadData() {
+  // Prefer live fetch (so editing destinations.json + refresh works when served via http).
+  // Fall back to window.DESTINATIONS (loaded via <script src="destinations.js">) so the
+  // page also works when opened directly via file://.
+  try {
+    const r = await fetch('destinations.json');
+    if (!r.ok) throw new Error(r.status);
+    destinations = await r.json();
+  } catch (e) {
+    if (window.DESTINATIONS) {
+      destinations = window.DESTINATIONS;
+      console.info('Using embedded destinations.js (fetch unavailable — file:// mode)');
+    } else {
+      $('#dest-grid').innerHTML = '<p style="color:#e89a7a;grid-column:1/-1;text-align:center;padding:40px;">Could not load destination data. Either serve via <code>python3 -m http.server</code> or make sure <code>destinations.js</code> sits next to this file.</p>';
+      return false;
+    }
+  }
+  destinations.forEach((d, i) => { d._order = i; });
+  $('#hero-count').textContent = destinations.length;
+  function ingestManifest(m) {
+    if (Array.isArray(m)) m = { schema: 0, entries: m };
+    photoManifest.__schema = m.schema || 0;
+    (m.entries || []).forEach(e => { photoManifest[e.id] = e.photos || []; });
+  }
+  try {
+    const r = await fetch('photos/manifest.json');
+    if (r.ok) ingestManifest(await r.json());
+  } catch (e) {}
+  if (photoManifest.__schema == null && window.PHOTO_MANIFEST) ingestManifest(window.PHOTO_MANIFEST);
+  updatePhotoStatus();
+  return true;
+}
+
+function updatePhotoStatus() {
+  const el = $('#photo-status');
+  const have = Object.values(photoManifest).filter(a => a.length).length;
+  if (have === 0) {
+    el.innerHTML = '<strong>No local photos yet</strong>Using live Wikimedia Commons API. Run <code>python3 scripts/download_photos.py</code> for offline photos.';
+    el.classList.add('visible'); setTimeout(() => el.classList.remove('visible'), 10000);
+  }
+}
+
+// ========== ART FALLBACK ==========
+function generateArt(d) {
+  const [c1, c2, c3, c4] = d.palette;
+  return 'data:image/svg+xml;utf8,' + encodeURIComponent(
+    `<svg viewBox="0 0 400 240" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${c3}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs><rect width="400" height="240" fill="url(#g)"/><path d="M0,100 L60,60 L120,85 L200,45 L280,80 L360,55 L400,80 L400,160 L0,160 Z" fill="${c2}"/><path d="M60,60 L85,85 L120,85 Z M200,45 L240,80 L280,80 Z" fill="${c4}" opacity="0.7"/><path d="M0,130 L100,115 L200,125 L300,108 L400,120 L400,170 L0,170 Z" fill="${c1}"/><ellipse cx="200" cy="200" rx="220" ry="40" fill="${c1}"/><ellipse cx="200" cy="195" rx="200" ry="28" fill="${c3}" opacity="0.4"/></svg>`);
+}
+
+// ========== PHOTOS ==========
+// Strategy: each destination has ~12 Wikipedia article titles in `photoTopics`.
+// We fetch each article's editor-curated LEAD IMAGE via the PageImages API.
+// One article = one image = guaranteed distinct subjects. No de-dup heuristics needed.
+const photoCache = {};
+const MANIFEST_SCHEMA = 4; // bump when photo logic changes; ignores stale local manifests
+const PHOTO_JUNK = /(map|plan|karte|logo|icon|sign|signpost|diagram|chart|coat[_ -]?of[_ -]?arms|flag|wappen|route|locator|screenshot|stamp|seal)/i;
+
+// Extract the underlying image filename from any thumb/CDN URL for cross-source de-dup
+function imageKey(url) {
+  try {
+    const clean = decodeURIComponent(url.split('?')[0]);
+    const parts = clean.split('/');
+    let name = parts.pop() || '';
+    // Wikimedia thumb URLs end with '...px-<filename>' — strip the px prefix
+    name = name.replace(/^\d+px-/, '');
+    return name.toLowerCase();
+  } catch { return url; }
+}
+
+async function wikiLeadImages(host, titles) {
+  const u = `https://${host}/w/api.php?action=query&prop=pageimages|info&piprop=thumbnail&pithumbsize=1200&pilicense=any` +
+            `&inprop=url&redirects=1&format=json&origin=*&titles=${encodeURIComponent(titles.join('|'))}`;
+  const j = await (await fetch(u)).json();
+  const q = j.query || {};
+  const norm = {}; (q.normalized || []).forEach(n => norm[n.from] = n.to);
+  const redir = {}; (q.redirects || []).forEach(r => redir[r.from] = r.to);
+  const byTitle = {}; Object.values(q.pages || {}).forEach(p => byTitle[p.title] = p);
+  const out = [];
+  for (const orig of titles) {
+    let t = norm[orig] || orig; t = redir[t] || t;
+    const p = byTitle[t]; const th = p?.thumbnail;
+    if (!th?.source) continue;
+    out.push({ url: th.source, credit: orig, creditUrl: p.fullurl || `https://${host}/wiki/${encodeURIComponent(t)}`, source: host });
+  }
+  return out;
+}
+
+async function openverseSearch(query, n) {
+  const u = `https://api.openverse.org/v1/images/?format=json&page_size=${n * 3}` +
+            `&license_type=all&aspect_ratio=wide,square&size=large,medium` +
+            `&q=${encodeURIComponent(query)}`;
+  const j = await (await fetch(u)).json();
+  return (j.results || [])
+    .filter(r => r.url && /\.(jpe?g|png)(\?|$)/i.test(r.url) && !PHOTO_JUNK.test(r.title || ''))
+    .slice(0, n)
+    .map(r => ({
+      url: r.url,
+      credit: `${r.title || query} — ${r.creator || r.provider || 'Openverse'}`,
+      creditUrl: r.foreign_landing_url || r.url,
+      source: 'openverse',
+    }));
+}
+
+async function getPhotos(d) {
+  if (photoCache[d.id]) return photoCache[d.id];
+  // 1) Local manifest (only if current schema)
+  const local = photoManifest[d.id];
+  if (local && local.length && photoManifest.__schema === MANIFEST_SCHEMA) {
+    return photoCache[d.id] = local.map(p => ({
+      url: p.file, credit: p.sourceTitle || p.credit || '', creditUrl: p.sourceUrl,
+    }));
+  }
+  const topics = d.photoTopics || [d.wikiCategory || d.subtitle];
+  const seen = new Set();
+  const collected = [];
+  function addAll(list) {
+    for (const p of list) {
+      const k = imageKey(p.url);
+      if (!k || seen.has(k) || PHOTO_JUNK.test(k)) continue;
+      seen.add(k); collected.push(p);
+    }
+  }
+  // 2) Wikipedia leads (curated, distinct)
+  try { addAll(await wikiLeadImages('en.wikipedia.org', topics)); }
+  catch (e) { console.warn('[photos] wikipedia failed', d.id, e.message); }
+  // 3) Wikivoyage leads (travel-guide angles, often different images)
+  try { addAll(await wikiLeadImages('en.wikivoyage.org', topics)); }
+  catch (e) { console.warn('[photos] wikivoyage failed', d.id, e.message); }
+  // 4) Openverse — 1 extra per topic from CC-licensed Flickr/Commons/etc.
+  for (const t of topics) {
+    if (collected.length >= 32) break;
+    try { addAll(await openverseSearch(t, 1)); }
+    catch (e) { /* rate-limited or offline — fine */ break; }
+  }
+  if (collected.length) return photoCache[d.id] = collected.slice(0, 32);
+  console.info('[photos] no live photos for', d.id, '— using SVG art');
+  return photoCache[d.id] = [];
+}
+
+// ========== FILTER / SORT ==========
+function passesFilters(d) {
+  for (const f of activeFilters) {
+    if (f === 'toddler4' && d.toddler.score < 4) return false;
+    if (f === 'nonstop-sfo' && !d.sfo.nonstop) return false;
+    if (f === 'nonstop-muc' && !d.muc.nonstop) return false;
+    if (f === 'budget' && d.costLevel > 3) return false;
+    if (f === 'cool' && !isCool(d)) return false;
+  }
+  return true;
+}
+function sorted(list) {
+  const arr = [...list];
+  const by = {
+    toddler: (a, b) => b.toddler.score - a.toddler.score || a.costLevel - b.costLevel,
+    cost: (a, b) => a.costLevel - b.costLevel,
+    sfo: (a, b) => a.sfo.hours - b.sfo.hours,
+    muc: (a, b) => a.muc.hours - b.muc.hours,
+    name: (a, b) => a.name.localeCompare(b.name),
+    default: (a, b) => a._order - b._order,
+  };
+  return arr.sort(by[sortMode] || by.default);
+}
+
+// ========== CARDS ==========
+function renderCards() {
+  const grid = $('#dest-grid');
+  grid.innerHTML = '';
+  const list = sorted(destinations);
+  let shown = 0;
+  list.forEach(d => {
+    const pass = passesFilters(d);
+    if (pass) shown++;
+    const card = document.createElement('div');
+    card.className = 'dest-card' + (pass ? '' : ' dimmed');
+    card.onclick = () => openModal(d.id);
+    const tierBadge = d.tier === 'both'
+      ? `<span class="badge tier-both">✦ ${T('both')}</span>`
+      : `<span class="badge tier-one">→ ${d.tier.toUpperCase()} ${T('one')}</span>`;
+    card.innerHTML = `
+      <div class="dest-art-wrap">
+        <div class="dest-badges">
+          ${tierBadge}
+          <span class="badge toddler">★ ${overallScore(d)}/5</span>
+          <span class="badge cost">${costStr(d.costLevel)}</span>
+        </div>
+        <img class="dest-art" src="${generateArt(d)}" alt="${L(d,'name')}" loading="lazy">
+      </div>
+      <div class="dest-body">
+        <div class="dest-tag">${L(d,'subtitle')}</div>
+        <div class="dest-name serif">${L(d,'name')}</div>
+        <div class="dest-blurb">${L(d,'blurb')}</div>
+        <div class="dest-meta">
+          <div><span class="label">${T('m.from')} SFO · ${d.sfo.hours}h</span><span class="price">${d.sfo.price}</span></div>
+          <div><span class="label">${T('m.from')} MUC · ${d.muc.hours}h</span><span class="price">${d.muc.price}</span></div>
+        </div>
+      </div>`;
+    grid.appendChild(card);
+    getPhotos(d).then(ph => {
+      if (ph.length) { const img = card.querySelector('img'); const r = new Image(); r.onload = () => img.src = ph[0].url; r.src = ph[0].url; }
+    });
+  });
+  $('#result-count').textContent = activeFilters.size ? `${shown} / ${destinations.length} ${T('match')}` : `${destinations.length} ${T('dests')}`;
+}
+
+// ========== COMPARE TABLE ==========
+let tableSort = { key: 'overall', dir: -1 };
+function flyCell(f, withPrice) {
+  const badge = `<span class="mini-badge ${f.nonstop ? 'nonstop' : 'connect'}">${f.nonstop ? T('direct') : T('stop')}</span>`;
+  return `<td><div class="fly"><span class="hrs">${f.hours}h ${badge}</span>${withPrice ? `<span class="price">${f.price}</span>` : `<span class="price">${L(f,'note') || ''}</span>`}</div></td>`;
+}
+function waterParse(s) { const m = (s || '').match(/~?(\d+)\s*°F/); return m ? +m[1] : 0; }
+const COLS = [
+  { key: 'name', label: 'col.name', val: d => d.name,
+    html: d => `<td class="name">${L(d,'name')}<small>${L(d,'subtitle')}</small></td>` },
+  { key: 'overall', label: 'col.overall', val: d => overallScore(d),
+    html: d => `<td>${dotsHtml(overallScore(d), 5, 'toddler')}</td>` },
+  { key: 'bestFor', label: 'col.bestFor', val: d => d.bestFor || '',
+    html: d => `<td style="max-width:180px">${L(d,'bestFor') || ''}</td>` },
+  { key: 'sfo', label: 'col.sfo', val: d => d.sfo.hours, html: d => flyCell(d.sfo, true) },
+  { key: 'muc', label: 'col.muc', val: d => d.muc.hours, html: d => flyCell(d.muc, true) },
+  { key: 'kyiv', label: 'col.kyiv', val: d => d.kyiv ? d.kyiv.hours : 99,
+    html: d => d.kyiv ? flyCell(d.kyiv, false) : '<td>—</td>' },
+  { key: 'weather', label: 'col.weather', val: d => weatherShort(d),
+    html: d => `<td>${weatherShort(d)}</td>` },
+  { key: 'water', label: 'col.water', val: d => waterParse(d.waterTemp),
+    html: d => `<td>${(L(d,'waterTemp') || '—').split('—')[0].split('·')[0].trim()}</td>` },
+  { key: 'crowds', label: 'col.crowds', val: d => ({ low: 0, med: 1, high: 2 })[d.crowds] ?? 1,
+    html: d => `<td><span class="crowd-chip ${d.crowds || 'med'}">${T('crowds.' + (d.crowds || 'med'))}</span></td>` },
+  { key: 'cost', label: 'col.cost', val: d => d.costLevel,
+    html: d => `<td>${dotsHtml(d.costLevel, 5, 'cost')}</td>` },
+];
+
+function renderTable() {
+  const t = $('#compare-table');
+  const rows = [...destinations].sort((a, b) => {
+    const col = COLS.find(c => c.key === tableSort.key);
+    const av = col.val(a), bv = col.val(b);
+    return (av < bv ? -1 : av > bv ? 1 : 0) * tableSort.dir;
+  });
+  t.innerHTML = `
+    <thead><tr>${COLS.map(c => `<th data-key="${c.key}" class="${c.key === tableSort.key ? 'sorted' : ''}">${T(c.label)}<span class="sort-ind">${tableSort.dir > 0 ? '▲' : '▼'}</span></th>`).join('')}</tr></thead>
+    <tbody>${rows.map(d => `<tr data-id="${d.id}">${COLS.map(c => c.html(d)).join('')}</tr>`).join('')}</tbody>`;
+  t.querySelectorAll('th').forEach(th => th.onclick = () => {
+    const k = th.dataset.key;
+    tableSort = { key: k, dir: tableSort.key === k ? -tableSort.dir : (k === 'overall' ? -1 : 1) };
+    renderTable();
+  });
+  t.querySelectorAll('tbody tr').forEach(tr => tr.onclick = () => openModal(tr.dataset.id));
+}
+
+// ========== MODAL ==========
+const modal = $('#modal'), modalContent = $('#modal-content');
+function openModal(id) {
+  const d = destinations.find(x => x.id === id);
+  modalContent.innerHTML = `
+    <div class="modal-hero">
+      <div class="gallery"><div class="gallery-track" id="gallery-track"><div class="gallery-slide"><img src="${generateArt(d)}"></div></div>
+        <button class="gallery-nav prev" id="gal-prev">‹</button><button class="gallery-nav next" id="gal-next">›</button>
+        <div class="gallery-dots" id="gallery-dots"></div><div class="gallery-counter" id="gallery-counter">Loading…</div>
+        <a class="gallery-credit" id="gallery-credit" target="_blank" rel="noopener"></a></div>
+      <div class="modal-hero-gradient"></div>
+      <button class="modal-close" onclick="closeModal()">×</button>
+      <div class="modal-title-wrap"><div class="tag">${L(d,'subtitle')}</div><h3 class="serif">${L(d,'name')}</h3></div>
+    </div>
+    <div class="modal-body">
+      <div class="modal-grid">
+        ${[['sfo','SFO'],['muc','MUC'],['kyiv',T('crew.kyiv')]].map(([o,label]) => {
+          const f = d[o]; if (!f) return '';
+          return `
+        <div class="cost">
+          <div class="origin"><span>${T('m.from')} ${label}</span><span style="color:var(--text-dim)">~${f.hours}h</span></div>
+          <div class="badge ${f.nonstop ? 'nonstop' : 'connect'}">${f.nonstop ? T('nonstop') : T('connect')}</div>
+          ${f.price ? `<div class="amount">${f.price}</div>` : ''}
+          <div class="note">${L(f,'note') || ''}</div>
+        </div>`; }).join('')}
+      </div>
+      <div class="toddler-panel">
+        <h4>${T('m.panel')}</h4>
+        <div class="toddler-stats">
+          <div class="toddler-stat"><div class="label">${T('m.overall')}</div><div class="val">${dotsHtml(overallScore(d), 5, 'toddler')} ${overallScore(d)}/5</div></div>
+          <div class="toddler-stat"><div class="label">${T('m.toddler')}</div><div class="val">${dotsHtml(d.toddler.score, 5, 'toddler')} ${d.toddler.score}/5</div></div>
+          <div class="toddler-stat"><div class="label">${T('m.health')}</div><div class="val">${d.toddler.healthcare}</div></div>
+          <div class="toddler-stat"><div class="label">${T('m.costlvl')}</div><div class="val">${costStr(d.costLevel)}</div></div>
+        </div>
+      </div>
+      <div class="modal-section"><h4>${T('m.weather')}</h4><p>${L(d,'weather').replace(/^August\s*/i, '')} &nbsp;·&nbsp; <span style="color:var(--accent-2)">${T('m.water')}: ${L(d,'waterTemp') || '—'}</span></p></div>
+      <div class="modal-section"><h4>${T('m.vibe')}</h4><p>${L(d,'vibe')}</p></div>
+      ${L(d,'culture') ? `<div class="modal-section"><h4>${T('m.culture')}</h4><p>${L(d,'culture')}</p></div>` : ''}
+      <div class="modal-proscon">
+        <div><div class="proscon-title pros-title">${T('m.pros')}</div><ul class="pros-list">${L(d,'pros').map(p => `<li>${p}</li>`).join('')}</ul></div>
+        <div><div class="proscon-title cons-title">${T('m.cons')}</div><ul class="cons-list">${L(d,'cons').map(c => `<li>${c}</li>`).join('')}</ul></div>
+      </div>
+    </div>`;
+  modal.classList.add('active'); document.body.style.overflow = 'hidden';
+  getPhotos(d).then(ph => ph.length ? initGallery(ph, d.name) : ($('#gallery-counter').textContent = 'No photos'));
+}
+function closeModal() { modal.classList.remove('active'); document.body.style.overflow = ''; }
+modal.onclick = e => { if (e.target === modal) closeModal(); };
+
+// ---------- Lightbox ----------
+const lightbox = $('#lightbox');
+let lbPhotos = [], lbIdx = 0;
+function lbShow(i) {
+  const n = lbPhotos.length; if (!n) return;
+  lbIdx = (i + n) % n;
+  const p = lbPhotos[lbIdx];
+  $('#lightbox-img').src = p.url;
+  $('#lightbox-img').alt = p.credit || '';
+  $('#lb-counter').textContent = `${lbIdx + 1} / ${n}`;
+  const c = $('#lb-credit'); c.textContent = p.credit || ''; c.href = p.creditUrl || '#';
+  // preload neighbours
+  [lbIdx + 1, lbIdx - 1].forEach(k => { const q = lbPhotos[(k + n) % n]; if (q) new Image().src = q.url; });
+}
+function openLightbox(photos, i) { lbPhotos = photos; lightbox.classList.add('active'); lbShow(i); }
+function closeLightbox() { lightbox.classList.remove('active'); }
+$('#lb-prev').onclick = e => { e.stopPropagation(); lbShow(lbIdx - 1); };
+$('#lb-next').onclick = e => { e.stopPropagation(); lbShow(lbIdx + 1); };
+$('#lb-close').onclick = closeLightbox;
+lightbox.onclick = e => { if (e.target === lightbox) closeLightbox(); };
+{ let ts = 0;
+  lightbox.addEventListener('touchstart', e => ts = e.changedTouches[0].screenX, { passive: true });
+  lightbox.addEventListener('touchend', e => { const dx = ts - e.changedTouches[0].screenX; if (Math.abs(dx) > 50) lbShow(dx > 0 ? lbIdx + 1 : lbIdx - 1); }, { passive: true });
+}
+
+let galleryKeyHandler = null;
+function initGallery(photos, name) {
+  const track = $('#gallery-track'), dots = $('#gallery-dots'), counter = $('#gallery-counter'), credit = $('#gallery-credit');
+  let idx = 0; const n = photos.length;
+  track.innerHTML = photos.map((p, i) => `<div class="gallery-slide"><img data-i="${i}" src="${p.url}" alt="${name} ${i + 1}" loading="${i < 2 ? 'eager' : 'lazy'}"></div>`).join('');
+  track.querySelectorAll('img').forEach(img => img.onclick = e => { e.stopPropagation(); openLightbox(photos, +img.dataset.i); });
+  dots.innerHTML = photos.map((_, i) => `<button class="gallery-dot${i === 0 ? ' active' : ''}" data-i="${i}"></button>`).join('');
+  function go(k) {
+    idx = (k + n) % n;
+    track.style.transform = `translateX(-${idx * 100}%)`;
+    dots.querySelectorAll('.gallery-dot').forEach((d, i) => d.classList.toggle('active', i === idx));
+    counter.textContent = `${idx + 1} / ${n}`;
+    if (credit) { credit.textContent = '© ' + photos[idx].credit; credit.href = photos[idx].creditUrl || '#'; }
+  }
+  $('#gal-prev').onclick = e => { e.stopPropagation(); go(idx - 1); };
+  $('#gal-next').onclick = e => { e.stopPropagation(); go(idx + 1); };
+  dots.querySelectorAll('.gallery-dot').forEach(d => d.onclick = e => { e.stopPropagation(); go(+d.dataset.i); });
+  let ts = 0;
+  track.addEventListener('touchstart', e => ts = e.changedTouches[0].screenX, { passive: true });
+  track.addEventListener('touchend', e => { const dx = ts - e.changedTouches[0].screenX; if (Math.abs(dx) > 50) go(dx > 0 ? idx + 1 : idx - 1); }, { passive: true });
+  if (galleryKeyHandler) document.removeEventListener('keydown', galleryKeyHandler);
+  galleryKeyHandler = e => {
+    if (lightbox.classList.contains('active')) {
+      if (e.key === 'ArrowLeft') lbShow(lbIdx - 1);
+      if (e.key === 'ArrowRight') lbShow(lbIdx + 1);
+      if (e.key === 'Escape') closeLightbox();
+      return;
+    }
+    if (!modal.classList.contains('active')) return;
+    if (e.key === 'ArrowLeft') go(idx - 1);
+    if (e.key === 'ArrowRight') go(idx + 1);
+    if (e.key === 'Escape') closeModal();
+  };
+  document.addEventListener('keydown', galleryKeyHandler);
+  go(0);
+}
+
+// ========== MAP ==========
+let worldGeo = null; // cached basemap
+
+async function fetchWorld() {
+  if (worldGeo) return worldGeo;
+  if (window.WORLD_ATLAS) return worldGeo = window.WORLD_ATLAS;  // vendored
+  const urls = [
+    'https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json',
+    'https://unpkg.com/world-atlas@2.0.2/countries-110m.json',
+  ];
+  for (const u of urls) {
+    try { const r = await fetch(u); if (r.ok) return worldGeo = await r.json(); }
+    catch (e) { console.warn('basemap fetch failed:', u, e); }
+  }
+  throw new Error('All basemap sources failed');
+}
+
+function renderMap() {
+  const container = $('#world-map'); container.innerHTML = '';
+  const w = container.clientWidth, h = container.clientHeight || w / 1.5;
+  const tooltip = document.createElement('div'); tooltip.className = 'map-tooltip'; container.appendChild(tooltip);
+  const svg = d3.select(container).append('svg').attr('width', w).attr('height', h).attr('viewBox', `0 0 ${w} ${h}`);
+  // Fit projection to destinations + MUC (SFO intentionally off-map; its arcs sweep in from the left)
+  const fitPoints = {
+    type: 'FeatureCollection',
+    features: [
+      ...destinations.map(d => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [d.lng, d.lat] } })),
+    ],
+  };
+  const pad = Math.max(40, w * 0.06);
+  const proj = d3.geoMercator().fitExtent([[pad, pad], [w - pad, h - pad]], fitPoints);
+  const path = d3.geoPath().projection(proj);
+
+  // Layer order: graticule, countries (filled async), markers
+  svg.append('path').datum(d3.geoGraticule().step([20, 20])()).attr('class', 'graticule').attr('d', path);
+  const countriesG = svg.append('g');
+  const dg = svg.append('g');
+
+  function tooltipHtml(d) {
+    const ns = f => f.nonstop ? `<span class="mini-badge nonstop">${T('direct')}</span>` : `<span class="mini-badge connect">${T('stop')}</span>`;
+    return `
+      <div class="tt-name">${L(d,'name')}</div>
+      <div class="tt-sub">${L(d,'subtitle')}</div>
+      <div class="tt-row"><span class="tt-label">SFO</span><span class="tt-val">${d.sfo.price} · ${d.sfo.hours}h ${ns(d.sfo)}</span></div>
+      <div class="tt-row"><span class="tt-label">MUC</span><span class="tt-val">${d.muc.price} · ${d.muc.hours}h ${ns(d.muc)}</span></div>
+      <div class="tt-row"><span class="tt-label">${T('tt.toddler')}</span><span class="tt-val">${dotsHtml(d.toddler.score, 5, 'toddler')}</span></div>
+      <div class="tt-row"><span class="tt-label">${T('tt.cost')}</span><span class="tt-val">${dotsHtml(d.costLevel, 5, 'cost')}</span></div>
+      <div class="tt-row"><span class="tt-label">${T('tt.overall')}</span><span class="tt-val">${dotsHtml(overallScore(d), 5, 'toddler')}</span></div>
+      <div class="tt-weather">${L(d,'weather').replace(/^August\s*/i, '')}</div>
+      <div class="tt-hint">${T('tt.hint')}</div>`;
+  }
+
+  function placeTooltip(e) {
+    const r = container.getBoundingClientRect();
+    const tw = tooltip.offsetWidth || 280, th = tooltip.offsetHeight || 200;
+    let x = e.clientX - r.left + 16, y = e.clientY - r.top + 16;
+    if (x + tw > r.width - 6) x = Math.max(6, e.clientX - r.left - tw - 12);
+    if (y + th > r.height - 6) y = Math.max(6, e.clientY - r.top - th - 12);
+    tooltip.style.left = x + 'px';
+    tooltip.style.top = y + 'px';
+  }
+
+  // Destination markers with always-visible name labels
+  destinations.forEach(d => {
+    const [x, y] = proj([d.lng, d.lat]);
+    const color = d.tier === 'both' ? '#7fc3a8' : '#7fb7d4';
+    const g = dg.append('g').attr('class', 'map-marker').attr('transform', `translate(${x},${y})`)
+      .on('click', () => openModal(d.id))
+      .on('mouseenter', e => { tooltip.innerHTML = tooltipHtml(d); tooltip.classList.add('visible'); placeTooltip(e); })
+      .on('mousemove', e => placeTooltip(e))
+      .on('mouseleave', () => tooltip.classList.remove('visible'));
+    g.append('circle').attr('class', 'dot-halo').attr('r', 13).attr('fill', color).attr('opacity', 0.2);
+    g.append('circle').attr('class', 'dot-inner').attr('r', 5.5).attr('fill', color).attr('stroke', '#0a0e1a').attr('stroke-width', 1.5);
+    g.append('text').attr('x', 11).attr('y', 4).text(L(d,'name'));
+  });
+
+  // Basemap loads async; pins/arcs already visible if it fails
+  fetchWorld()
+    .then(world => {
+      countriesG.selectAll('path')
+        .data(topojson.feature(world, world.objects.countries).features)
+        .join('path').attr('class', 'country-path').attr('d', path);
+    })
+    .catch(err => {
+      console.error(err);
+      countriesG.append('text')
+        .attr('x', w / 2).attr('y', h - 16).attr('text-anchor', 'middle')
+        .attr('fill', '#6b7391').attr('font-size', 12)
+        .text('Basemap unavailable (offline) — showing pins & routes only');
+    });
+}
+
+// ========== TRAVELERS: click = jump + hearts ==========
+function wireTravelers() {
+  const stage = $('#travelers-stage');
+  if (!stage) return;
+  const HEARTS = ['❤️', '🧡', '💛', '✨', '💚'];
+  stage.querySelectorAll('.tv-group').forEach(group => {
+    group.addEventListener('click', () => {
+      // jump: temporarily override each .tv-bob's animation, then restore
+      group.querySelectorAll('.tv-bob').forEach((el, i) => {
+        el.style.animation = `tv-jump 0.7s ${i * 60}ms cubic-bezier(.34,1.8,.64,1)`;
+        el.addEventListener('animationend', () => { el.style.animation = ''; }, { once: true });
+      });
+      // hearts at the group's screen position
+      const sr = stage.getBoundingClientRect();
+      const gr = group.getBoundingClientRect();
+      const cx = gr.left + gr.width / 2 - sr.left;
+      const cy = gr.top - sr.top;
+      for (let i = 0; i < 5; i++) {
+        const h = document.createElement('div');
+        h.className = 'tv-heart';
+        h.textContent = HEARTS[Math.floor(Math.random() * HEARTS.length)];
+        h.style.left = (cx + (Math.random() * 60 - 30)) + 'px';
+        h.style.top = (cy + (Math.random() * 10 - 20)) + 'px';
+        h.style.animationDelay = (i * 80) + 'ms';
+        stage.appendChild(h);
+        h.addEventListener('animationend', () => h.remove(), { once: true });
+      }
+    });
+  });
+}
+
+function setLang(l) {
+  lang = l;
+  $$('#lang-toggle, #lang-toggle-hero').forEach(c => { if (c) c.checked = (l === 'ru'); });
+  applyStaticI18n();
+  safeRender('renderCards', renderCards);
+  safeRender('renderTable', renderTable);
+  safeRender('renderMap', renderMap);
+  // update URL without reload so it's shareable (no-op on file://)
+  try { const u = new URL(location.href); u.searchParams.set('lang', l); history.replaceState(null, '', u); } catch {}
+}
+
+// ========== WIRE UP ==========
+function wireControls() {
+  $$('#lang-toggle, #lang-toggle-hero').forEach(c => {
+    if (!c) return;
+    c.checked = (lang === 'ru');
+    c.onchange = e => setLang(e.target.checked ? 'ru' : 'en');
+  });
+  $('#sort').onchange = e => { sortMode = e.target.value; renderCards(); };
+  $$('#filters .chip').forEach(c => c.onclick = () => {
+    const f = c.dataset.filter;
+    if (activeFilters.has(f)) { activeFilters.delete(f); c.classList.remove('active'); }
+    else { activeFilters.add(f); c.classList.add('active'); }
+    renderCards();
+  });
+}
+
+function safeRender(name, fn) {
+  try { fn(); } catch (e) { diag(`${name} failed`, e); }
+}
+
+async function boot() {
+  document.getElementById('buildstamp').textContent =
+    `${BUILD} · d3:${window.d3 ? '✓' : '✗'} topo:${window.topojson ? '✓' : '✗'} data:${window.DESTINATIONS ? '✓' : '✗'} atlas:${window.WORLD_ATLAS ? '✓' : '✗'}`;
+  applyStaticI18n();
+  if (!(await loadData())) return;
+  safeRender('wireTravelers', wireTravelers);
+  safeRender('wireControls', wireControls);
+  safeRender('renderCards', renderCards);
+  safeRender('renderTable', renderTable);
+  const tryMap = () => safeRender('renderMap', renderMap);
+  if (window.d3 && window.topojson) tryMap();
+  else {
+    let tries = 0;
+    const t = setInterval(() => {
+      if (window.d3 && window.topojson) { clearInterval(t); tryMap(); }
+      else if (++tries > 80) { clearInterval(t); diag('Map libraries did not load', 'd3/topojson missing — check vendor/ folder or network'); }
+    }, 50);
+  }
+  let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(tryMap, 200); });
+}
+boot();
+</script>
+</body>
+</html>
